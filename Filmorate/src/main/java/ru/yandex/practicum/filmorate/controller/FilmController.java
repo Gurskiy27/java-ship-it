@@ -1,70 +1,68 @@
+
 package ru.yandex.practicum.filmorate.controller;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
-import ru.yandex.practicum.filmorate.validation.FilmValidator;
+import ru.yandex.practicum.filmorate.service.FilmService;
 
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 @Slf4j
 @RestController
 @RequestMapping("/films")
 public class FilmController {
 
-    private final Map<Long, Film> films = new HashMap<>();
+    private final FilmService filmService;
 
-    private long nextId = 1;
+    public FilmController(FilmService filmService) {
+        this.filmService = filmService;
+    }
 
     @PostMapping
     public Film addFilm(@Valid @RequestBody Film film) {
-
-        log.info("Получен запрос на создание фильма: {}", film);
-
-        FilmValidator.validate(film);
-
-        film.setId(nextId++);
-
-        films.put(film.getId(), film);
-
-        log.info("Фильм успешно создан: {}", film);
-
-        return film;
+        log.info("POST /films");
+        return filmService.addFilm(film);
     }
 
     @PutMapping
     public Film updateFilm(@Valid @RequestBody Film film) {
-
-        log.info("Получен запрос на обновление фильма: {}", film);
-
-        if (film.getId() == null || !films.containsKey(film.getId())) {
-
-            log.warn("Фильм с ID {} не найден", film.getId());
-
-            throw new NotFoundException(
-                    "Фильм с ID " + film.getId() + " не найден"
-            );
-        }
-
-        FilmValidator.validate(film);
-
-        films.put(film.getId(), film);
-
-        log.info("Фильм успешно обновлён: {}", film);
-
-        return film;
+        log.info("PUT /films");
+        return filmService.updateFilm(film);
     }
 
     @GetMapping
     public Collection<Film> getAllFilms() {
+        return filmService.getAllFilms();
+    }
 
-        log.info("Получен запрос на получение всех фильмов");
+    @GetMapping("/{id}")
+    public Film getFilm(@PathVariable Long id) {
+        return filmService.getFilm(id);
+    }
 
-        return films.values();
+    @PutMapping("/{id}/like/{userId}")
+    public Film addLike(
+            @PathVariable Long id,
+            @PathVariable Long userId) {
+
+        return filmService.addLike(id, userId);
+    }
+
+    @DeleteMapping("/{id}/like/{userId}")
+    public Film removeLike(
+            @PathVariable Long id,
+            @PathVariable Long userId) {
+
+        return filmService.removeLike(id, userId);
+    }
+
+    @GetMapping("/popular")
+    public List<Film> getPopularFilms(
+            @RequestParam(defaultValue = "10") Integer count) {
+
+        return filmService.getPopularFilms(count);
     }
 }

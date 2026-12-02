@@ -1,73 +1,73 @@
+
 package ru.yandex.practicum.filmorate.controller;
 
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.service.UserService;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 @Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
 
-    private final Map<Long, User> users = new HashMap<>();
+    private final UserService userService;
 
-    private long nextId = 1;
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @PostMapping
     public User addUser(@Valid @RequestBody User user) {
-
-        log.info("Получен запрос на создание пользователя: {}", user);
-
-        if (user.getName() == null || user.getName().isBlank()) {
-            user.setName(user.getLogin());
-        }
-
-        user.setId(nextId++);
-
-        users.put(user.getId(), user);
-
-        log.info("Пользователь успешно создан: {}", user);
-
-        return user;
+        log.info("POST /users");
+        return userService.addUser(user);
     }
 
     @PutMapping
     public User updateUser(@Valid @RequestBody User user) {
-
-        log.info("Получен запрос на обновление пользователя: {}", user);
-
-        if (user.getId() == null || !users.containsKey(user.getId())) {
-
-            log.warn("Пользователь с ID {} не найден", user.getId());
-
-            throw new NotFoundException(
-                    "Пользователь с ID " + user.getId() + " не найден"
-            );
-        }
-
-        if (user.getName() == null || user.getName().isBlank()) {
-            user.setName(user.getLogin());
-        }
-
-        users.put(user.getId(), user);
-
-        log.info("Пользователь успешно обновлён: {}", user);
-
-        return user;
+        log.info("PUT /users");
+        return userService.updateUser(user);
     }
 
     @GetMapping
-    public Collection<User> getAllUsers() {
+    public List<User> getAllUsers() {
+        return userService.getAllUsers();
+    }
 
-        log.info("Получен запрос на получение всех пользователей");
+    @GetMapping("/{id}")
+    public User getUser(@PathVariable Long id) {
+        return userService.getUser(id);
+    }
 
-        return users.values();
+    @PutMapping("/{id}/friends/{friendId}")
+    public User addFriend(
+            @PathVariable Long id,
+            @PathVariable Long friendId) {
+
+        return userService.addFriend(id, friendId);
+    }
+
+    @DeleteMapping("/{id}/friends/{friendId}")
+    public User removeFriend(
+            @PathVariable Long id,
+            @PathVariable Long friendId) {
+
+        return userService.removeFriend(id, friendId);
+    }
+
+    @GetMapping("/{id}/friends")
+    public List<User> getFriends(@PathVariable Long id) {
+        return userService.getFriends(id);
+    }
+
+    @GetMapping("/{id}/friends/common/{otherId}")
+    public List<User> getCommonFriends(
+            @PathVariable Long id,
+            @PathVariable Long otherId) {
+
+        return userService.getCommonFriends(id, otherId);
     }
 }
