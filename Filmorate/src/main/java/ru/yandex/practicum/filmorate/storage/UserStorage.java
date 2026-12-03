@@ -1,4 +1,3 @@
-
 package ru.yandex.practicum.filmorate.storage.user;
 
 import ru.yandex.practicum.filmorate.model.User;
@@ -11,9 +10,9 @@ public interface UserStorage {
 
     User update(User user);
 
-    User getById(Long id);
+    User getById(int id);
 
     Collection<User> getAll();
 
-    void delete(Long id);
+    void delete(int id);
 }

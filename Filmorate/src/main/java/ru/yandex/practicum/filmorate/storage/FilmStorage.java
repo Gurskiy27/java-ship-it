@@ -1,4 +1,3 @@
-
 package ru.yandex.practicum.filmorate.storage.film;
 
 import ru.yandex.practicum.filmorate.model.Film;
@@ -11,9 +10,7 @@ public interface FilmStorage {
 
     Film update(Film film);
 
-    Film getById(Long id);
+    Film getById(int id);
 
     Collection<Film> getAll();
-
-    void delete(Long id);
 }
